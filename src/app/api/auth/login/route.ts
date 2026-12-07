@@ -48,7 +48,10 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: 'Requête de connexion invalide.',
-          details: err.errors.map((e) => ({ champ: e.path.join('.'), message: e.message })),
+          details: err.issues.map((issue) => ({
+            champ: issue.path.join('.'),
+            message: issue.message,
+          })),
         },
         { status: 400 },
       );
