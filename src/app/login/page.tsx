@@ -33,7 +33,7 @@ export default function LoginPage() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: data.identifier, password: data.password }),
+        body: JSON.stringify({ email: data.email, password: data.password }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -70,13 +70,13 @@ export default function LoginPage() {
           <p className="muted" style={{ marginTop: -4, marginBottom: 0 }}>Connectez-vous à votre espace Mar-ci Flow.</p>
 
           <label style={{ display: 'grid', gap: 6, marginTop: 24 }}>
-            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.08em', color: '#465065' }}>IDENTIFIANT</span>
+            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.08em', color: '#465065' }}>EMAIL</span>
             <input
-              name="identifier"
-              type="text"
-              placeholder="Nom d'utilisateur ou email"
+              name="email"
+              type="email"
+              placeholder="Adresse email"
               required
-              autoComplete="username"
+              autoComplete="email"
             />
           </label>
 

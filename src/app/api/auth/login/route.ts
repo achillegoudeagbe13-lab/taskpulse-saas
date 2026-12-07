@@ -6,7 +6,10 @@ import { prisma } from '../../../../lib/prisma';
 import { writeAudit } from '../../../../lib/audit';
 import { RATE_LIMITS, checkRateLimit, clientIp } from '../../../../lib/rate-limit';
 
-const loginSchema = z.object({ identifier: z.string().trim().min(1), password: z.string().min(1) });
+const loginSchema = z.object({
+  email: z.string().trim().min(1, { message: "L'email est requis." }).email({ message: "Format d'email invalide." }),
+  password: z.string().min(1, { message: "Le mot de passe est requis." }),
+});
 
 export async function POST(request: Request) {
   // Anti brute-force : 10 tentatives / 5 min par IP (identifiants corrects ou non).
@@ -14,9 +17,9 @@ export async function POST(request: Request) {
   if (limited) return limited;
   try {
     const input = loginSchema.parse(await request.json());
-    const identifier = input.identifier.toLowerCase();
-    const user = await prisma.user.findFirst({
-      where: { OR: [{ username: identifier }, { email: identifier }] },
+    const email = input.email.toLowerCase();
+    const user = await prisma.user.findUnique({
+      where: { email },
       include: {
         department: true,
         profile: true,
@@ -40,7 +43,16 @@ export async function POST(request: Request) {
     await createSession(user.id);
     await writeAudit(user.id, 'CONNEXION', 'Session', user.id);
     return NextResponse.json({ user: publicUser({ ...user, platformRole }) });
-  } catch {
+  } catch (err: unknown) {
+    if (err instanceof z.ZodError) {
+      return NextResponse.json(
+        {
+          error: 'Requête de connexion invalide.',
+          details: err.errors.map((e) => ({ champ: e.path.join('.'), message: e.message })),
+        },
+        { status: 400 },
+      );
+    }
     return NextResponse.json({ error: 'Requête de connexion invalide.' }, { status: 400 });
   }
 }
