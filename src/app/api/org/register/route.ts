@@ -104,7 +104,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ organization: { id: result.organization.id, name: result.organization.name, slug: result.organization.slug }, user: publicUser(full) }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) return NextResponse.json({ error: error.issues[0]?.message ?? 'Données invalides.' }, { status: 400 });
-    console.error('Erreur création organisation :', error?.code, error?.meta, error?.message);
+    const err = error as { code?: string; meta?: unknown; message?: string };
+console.error('Erreur création organisation :', err.code, err.meta, err.message);
     // Return 500 with the actual error message for debugging,
     // but show a generic message in production
     const isDev = process.env.NODE_ENV !== 'production';
