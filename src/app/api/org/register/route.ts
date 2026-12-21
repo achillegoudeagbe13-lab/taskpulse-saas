@@ -104,6 +104,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ organization: { id: result.organization.id, name: result.organization.name, slug: result.organization.slug }, user: publicUser(full) }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) return NextResponse.json({ error: error.issues[0]?.message ?? 'Données invalides.' }, { status: 400 });
-    return NextResponse.json({ error: 'Impossible de créer cette organisation.' }, { status: 400 });
+    console.error('Erreur création organisation :', error?.code, error?.meta, error?.message);
+    // Return 500 with the actual error message for debugging,
+    // but show a generic message in production
+    const isDev = process.env.NODE_ENV !== 'production';
+    return NextResponse.json({ 
+      error: isDev ? error?.message ?? 'Erreur serveur lors de la création de l organisation.' : 'Erreur serveur lors de la création de l organisation.',
+      ...(isDev && { details: error?.meta, code: error?.code })
+    }, { status: 500 });
   }
 }
