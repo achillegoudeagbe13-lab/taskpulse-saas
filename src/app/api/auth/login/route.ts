@@ -56,6 +56,10 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    return NextResponse.json({ error: 'Requête de connexion invalide.' }, { status: 400 });
+    if (err instanceof SyntaxError && err.message) {
+      return NextResponse.json({ error: 'Format JSON invalide.' }, { status: 400 });
+    }
+    console.error('Erreur lors de la connexion :', err);
+    return NextResponse.json({ error: 'Erreur serveur lors de la connexion.' }, { status: 500 });
   }
 }
