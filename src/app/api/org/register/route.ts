@@ -110,8 +110,8 @@ console.error('Erreur création organisation :', err.code, err.meta, err.message
     // but show a generic message in production
     const isDev = process.env.NODE_ENV !== 'production';
     return NextResponse.json({ 
-      error: isDev ? error?.message ?? 'Erreur serveur lors de la création de l organisation.' : 'Erreur serveur lors de la création de l organisation.',
-      ...(isDev && { details: error?.meta, code: error?.code })
+      error: isDev ? err?.message ?? 'Erreur serveur lors de la création de l organisation.' : 'Erreur serveur lors de la création de l organisation.',
+      ...(isDev && { details: err?.meta, code: err?.code })
     }, { status: 500 });
   }
 }
